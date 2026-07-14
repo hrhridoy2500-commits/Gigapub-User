@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NexBit Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #F5F3FC;
+      --surface: #FFFFFF;
+      --surface-2: #ECE6FA;
+      --text: #1E1533;
+      --text-dim: #7A7296;
+      --teal-gradient: linear-gradient(135deg, #1A0E3A 0%, #6D28D9 100%);
+      --cyan: #C9A6FF;
+      --pink: #FF4FA3;
+      --accent: #5B21B6;
+    }
+    *{box-sizing:border-box; margin: 0; padding: 0;}
+    html,body{
+      height:100%;
+      height:100dvh;
+      font-family:'Manrope', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    
+    /* Responsive Frame Wrapper */
+    .frame{
+      width:100vw;
+      height:100vh;
+      height:100dvh;
+      max-width:100%;
+      max-height:100%;
+      background: var(--bg);
+      border-radius:0;
+      border:none;
+      box-shadow:none;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      position:relative;
+    }
+
+    @media (min-width: 421px) {
+      .frame{
+        width:100%;
+        max-width:420px;
+        height:92vh;
+        max-height:860px;
+        border-radius:36px;
+        border:1px solid rgba(0,0,0,0.1);
+        box-shadow:0 30px 70px rgba(0,0,0,0.15);
+      }
+    }
+
+    /* Top bar style matching screen */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-img {
+      width: clamp(36px, 11vw, 44px);
+      height: clamp(36px, 11vw, 44px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #8B5CF6 0%, #5B21B6 55%, #1E1044 100%);
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-weight: 800;
+      font-size: clamp(13px, 3.6vw, 16px);
+      flex-shrink: 0;
+      box-shadow:
+        inset -3px -4px 6px rgba(0,0,0,0.45),
+        inset 3px 4px 6px rgba(255,255,255,0.25),
+        0 4px 8px rgba(0,0,0,0.25);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .user-name {
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .verified-badge {
+      color: #00C853;
+      font-size: 14px;
+    }
+    .user-balance-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 200, 83, 0.1);
+      border: 1px solid rgba(0, 200, 83, 0.2);
+      color: #00C853;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #00C853;
+    }
+
+    /* Views Tabs wrapper */
+    .app-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 80px; /* Space for bottom nav */
+    }
+
+    /* Profit Wallet Banner Card */
+    .wallet-banner {
+      background: var(--teal-gradient);
+      border-radius: 24px;
+      padding: 24px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(26, 14, 58, 0.20);
+    }
+    .wallet-banner-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+    .wallet-banner-amount {
+      font-size: 36px;
+      font-weight: 800;
+      color: #FFD54F;
+      margin: 8px 0 20px;
+    }
+
+    /* Notice Ticker (Admin Notifications) — right to left scrolling line */
+    .notice-ticker {
+      width: 100%;
+      overflow: hidden;
+      background: var(--accent);
+      border-radius: 10px;
+      padding: 8px 0;
+    }
+    .notice-ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: noticeScroll 16s linear infinite;
+    }
+    .notice-ticker-track span {
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    @keyframes noticeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* 3-Column Grid Icons Menu */
+    .grid-menu {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .grid-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.02);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      transition: transform 0.15s ease;
+    }
+    .grid-card:active { transform: scale(0.95); }
+    .grid-icon-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset -2px -3px 5px rgba(0,0,0,0.18),
+        inset 2px 3px 4px rgba(255,255,255,0.35),
+        0 4px 10px rgba(0,0,0,0.15);
+    }
+    .grid-icon-wrap svg {
+      width: 22px;
+      height: 22px;
+      stroke: #FFFFFF;
+      fill: none;
+      filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.25));
+    }
+    .grid-icon-wrap svg .fill-part {
+      fill: #FFFFFF;
+    }
+    .grid-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Colors for grid wrappers */
+    .icon-green { background: linear-gradient(150deg, #4CAF50 0%, #1B5E20 100%); }
+    .icon-blue { background: linear-gradient(150deg, #42A5F5 0%, #0D47A1 100%); }
+    .icon-orange { background: linear-gradient(150deg, #FFB74D 0%, #E65100 100%); }
+    .icon-slate { background: linear-gradient(150deg, #90A4AE 0%, #37474F 100%); }
+    .icon-red { background: linear-gradient(150deg, #EF5350 0%, #B71C1C 100%); }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(70px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px calc(env(safe-area-inset-bottom));
+      z-index: 90;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-dim);
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-item.active {
+      color: var(--accent);
+    }
+    .nav-icon {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      background: linear-gradient(150deg, #F5F9FA 0%, #DCE6EA 100%);
+      box-shadow:
+        inset -2px -2px 3px rgba(255,255,255,0.8),
+        inset 2px 2px 4px rgba(0,0,0,0.10),
+        0 2px 4px rgba(0,0,0,0.08);
+      transition: all 0.25s ease;
+    }
+    .nav-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-dim);
+      fill: none;
+      transition: stroke 0.25s ease, filter 0.25s ease;
+    }
+    .nav-item.active .nav-icon {
+      background: linear-gradient(150deg, #8B5CF6 0%, #5B21B6 55%, #1E1044 100%);
+      box-shadow:
+        inset -2px -3px 5px rgba(255,255,255,0.22),
+        inset 2px 3px 5px rgba(0,0,0,0.35),
+        0 4px 10px rgba(91,33,182,0.45);
+      transform: translateY(-1px);
+    }
+    .nav-item.active .nav-icon svg {
+      stroke: #FFFFFF;
+      filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.35));
+    }
+    .nav-item.active .nav-icon svg .fill-part {
+      fill: #FFFFFF;
+    }
+    /* ---------------- ADRUSH CLASSIC VIEW (Earn Tab) ---------------- */
+    .adrush-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .adrush-title {
+      font-weight:800;
+      font-size:15px;
+      letter-spacing:0.5px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color: var(--text);
+    }
+    .adrush-title .dot {
+      width:8px;height:8px;border-radius:50%;
+      background:#00C853;
+      box-shadow:0 0 10px #00C853;
+    }
+    .gauge-wrap{
+      position:relative;
+      width:140px;
+      height:140px;
+      margin: 8px auto;
+    }
+    .gauge{
+      width:100%;
+      height:100%;
+      transform:rotate(-90deg);
+    }
+    .gauge-track{
+      fill:none;
+      stroke: var(--surface-2);
+      stroke-width:12;
+    }
+    .gauge-fill{
+      fill:none;
+      stroke: var(--accent);
+      stroke-width:12;
+      stroke-linecap:round;
+      stroke-dasharray:439.8;
+      stroke-dashoffset:439.8;
+      transition:stroke-dashoffset 0.5s ease;
+    }
+    .gauge-center{
+      position:absolute;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    }
+    .gauge-value{
+      font-family:'Space Mono', monospace;
+      font-weight:700;
+      font-size:23px;
+      color: var(--accent);
+    }
+    .gauge-label{
+      font-size:9px;
+      letter-spacing:2px;
+      color: var(--text-dim);
+      margin-top:2px;
+    }
+    .chip-row{
+      display:flex;
+      gap:8px;
+      width:100%;
+    }
+    .chip{
+      background: var(--surface);
+      border-radius:14px;
+      padding:8px 6px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      flex: 1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .chip-num{
+      font-family:'Space Mono', monospace;
+      font-weight:700;
+      font-size:14px;
+    }
+    #clicks{ color:var(--pink); }
+    #points{ color: var(--accent); }
+    .chip-lbl{
+      font-size:8px;
+      letter-spacing:1px;
+      color:var(--text-dim);
+      margin-top:2px;
+      text-transform:uppercase;
+    }
+    .dock-earn {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    /* ---------------- WALLET / WITHDRAW VIEW (3D Polished) ---------------- */
+    .wallet-tab-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--surface);
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .wallet-title {
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--accent);
+    }
+    .wallet-input {
+      background: var(--bg);
+      border: 1px solid rgba(0,0,0,0.05);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+    }
+    .wallet-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* --- Withdraw card: elevated 3D shell with soft ambient glow --- */
+    .withdraw-card {
+      position: relative;
+      border: 1px solid rgba(26,14,58,0.08);
+      box-shadow:
+        0 1px 0 rgba(255,255,255,0.9) inset,
+        0 18px 34px -18px rgba(26,14,58,0.28),
+        0 4px 12px rgba(0,0,0,0.04);
+      animation: withdrawCardIn 0.5s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes withdrawCardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .withdraw-card-glow {
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,166,255,0.32) 0%, rgba(201,166,255,0) 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: glowPulse 4.5s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .withdraw-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .withdraw-icon-badge {
+      flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--teal-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: perspective(300px) rotateX(6deg) rotateY(-6deg);
+      box-shadow:
+        inset -3px -4px 6px rgba(0,0,0,0.45),
+        inset 3px 4px 6px rgba(255,255,255,0.25),
+        0 10px 18px -6px rgba(26,14,58,0.55);
+    }
+    .withdraw-icon-badge svg {
+      width: 24px;
+      height: 24px;
+      stroke: #C9A6FF;
+    }
+    .wallet-balance-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .wallet-balance-sub b {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .wallet-field {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wallet-field-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding-left: 2px;
+    }
+
+    /* Inputs get a soft inset 3D groove + lift-on-focus */
+    .wallet-tab-container .wallet-input {
+      border-radius: 14px;
+      padding: 14px 16px 14px 44px;
+      box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.05),
+        inset 0 -1px 0 rgba(255,255,255,0.7);
+      transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    }
+    .wallet-tab-container .wallet-input:focus {
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.05),
+        0 0 0 3px rgba(201,166,255,0.28),
+        0 6px 14px -6px rgba(26,14,58,0.35);
+    }
+    .wallet-input-icon-wrap {
+      position: relative;
+    }
+    .wallet-input-icon-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent);
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* --- Custom colorful animated Payment Method dropdown --- */
+    .custom-select-wrap { position: relative; z-index: 1; }
+    .custom-select-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.05),
+        inset 0 -1px 0 rgba(255,255,255,0.7);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .custom-select-trigger svg:first-child { stroke: var(--accent); opacity: 0.7; width: 18px; height: 18px; flex-shrink: 0; }
+    .custom-select-trigger span { flex: 1; text-align: left; }
+    .custom-select-trigger .select-caret { width: 16px; height: 16px; stroke: var(--text-dim); transition: transform 0.25s ease; flex-shrink: 0; }
+    .custom-select-trigger.open {
+      box-shadow:
+        inset 0 2px 5px rgba(0,0,0,0.05),
+        0 0 0 3px rgba(201,166,255,0.28),
+        0 6px 14px -6px rgba(26,14,58,0.35);
+    }
+    .custom-select-trigger.open .select-caret { transform: rotate(180deg); stroke: var(--accent); }
+
+    .custom-select-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px -12px rgba(26,14,58,0.35), 0 4px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top center;
+      transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+    }
+    .custom-select-panel.open {
+      max-height: 320px;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      overflow-y: auto;
+    }
+    .custom-select-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: 0.2px;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      opacity: 0;
+      transform: translateY(-6px);
+      animation: optionPop 0.32s ease forwards;
+      transition: background 0.2s ease, padding-left 0.2s ease;
+    }
+    .custom-select-option:last-child { border-bottom: none; }
+    .custom-select-option:hover {
+      background: linear-gradient(90deg, rgba(201,166,255,0.16), rgba(201,166,255,0));
+      padding-left: 20px;
+    }
+    .custom-select-option .opt-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .custom-select-option .opt-label { flex: 1; }
+    .custom-select-option .opt-check {
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .custom-select-option.selected {
+      background: linear-gradient(90deg, rgba(201,166,255,0.22), rgba(201,166,255,0));
+    }
+    .custom-select-option.selected .opt-check {
+      opacity: 1;
+      transform: scale(1);
+      animation: checkPop 0.35s ease;
+    }
+    @keyframes optionPop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.3) rotate(-20deg); }
+      60% { transform: scale(1.25) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .wallet-input-readonly {
+      background: linear-gradient(135deg, rgba(91,33,182,0.06), rgba(201,166,255,0.08)) !important;
+      font-weight: 800;
+    }
+
+    /* 3D press-button for submit, with shine sweep */
+    .withdraw-submit-btn {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px !important;
+      letter-spacing: 0.5px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.25),
+        0 10px 20px -8px rgba(26,14,58,0.55),
+        0 2px 0 rgba(15,8,33,0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .withdraw-submit-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-20deg);
+      animation: shineSweep 3s ease-in-out infinite;
+    }
+    @keyframes shineSweep {
+      0% { left: -75%; }
+      45%, 100% { left: 130%; }
+    }
+    .withdraw-submit-btn:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.2),
+        0 4px 10px -4px rgba(26,14,58,0.5),
+        0 1px 0 rgba(15,8,33,0.4);
+    }
+    .withdraw-submit-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: #fff;
+    }
+
+    /* Task views placeholders */
+    .placeholder-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    /* Watch Button Style Setup */
+    .watch-bar {
+      background: var(--teal-gradient);
+      border: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 0.2s;
+    }
+    .watch-bar:active { opacity: 0.9; }
+
+    .watch-bar.reset-mode {
+      background: linear-gradient(135deg, #FF8A3D, #E85D2A);
+    }
+
+    .status-pill {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-dim);
+    }
+
+    .circle-progress {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-top: -6px;
+    }
+    .circle-progress.limit-reached {
+      color: #E85D2A;
+    }
+
+    /* Withdraw History (status only) */
+    .wh-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .wh-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wh-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .wh-item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .wh-amount {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .wh-date {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+    .wh-status {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .wh-status.pending { background: rgba(255, 174, 0, 0.12); color: #C77E00; }
+    .wh-status.approved { background: rgba(0, 200, 83, 0.12); color: #00A544; }
+    .wh-status.rejected { background: rgba(255, 92, 138, 0.12); color: #E4275C; }
+    .wh-empty {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 700;
+      padding: 10px 0;
+    }
+
+    /* Profile avatar (larger version) — responsive */
+    .profile-avatar-img {
+      width: clamp(56px, 18vw, 70px) !important;
+      height: clamp(56px, 18vw, 70px) !important;
+      font-size: clamp(18px, 6vw, 24px) !important;
+      margin: 0 auto 12px !important;
+    }
+    /* Country Access Gate Overlay */
+    #accessGate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--teal-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    #accessGate.hidden { display: none; }
+    .gate-card {
+      max-width: 340px;
+      color: #fff;
+    }
+    .gate-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .gate-title {
+      font-weight: 800;
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+    .gate-msg {
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.85);
+      font-weight: 600;
+    }
+    .gate-detected {
+      margin-top: 16px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+    .gate-detected:empty { display: none; }
+    .gate-spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.25);
+      border-top-color: var(--cyan);
+      margin: 0 auto 16px;
+      animation: gateSpin 0.8s linear infinite;
+    }
+    @keyframes gateSpin { to { transform: rotate(360deg); } }
+
+    /* Camera Permission Gate Overlay — blocks the whole bot until camera access is granted */
+    #cameraGate {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--teal-gradient);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    #cameraGate.show { display: flex; }
+    .gate-retry-btn {
+      margin-top: 20px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--accent);
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Camera Congrats Gate Overlay — shown once after camera access is granted, stays until dismissed */
+    #cameraCongratsGate {
+      position: fixed;
+      inset: 0;
+      z-index: 1001;
+      background: linear-gradient(160deg, #00C853, #00A544);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    #cameraCongratsGate.show { display: flex; }
+    .gate-ok-btn {
+      margin-top: 20px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #00A544;
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ---------- IN-APP TOAST ---------- */
+    .app-toast{
+      position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(12px);
+      background:var(--accent); color:#fff; padding:11px 18px; border-radius:999px;
+      font-size:12.5px; font-weight:700; opacity:0; pointer-events:none; z-index:999;
+      transition:opacity 0.25s ease, transform 0.25s ease; max-width:88%; text-align:center;
+      box-shadow:0 8px 20px rgba(0,0,0,0.25);
+    }
+    .app-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ছোট ইন-অ্যাপ নোটিফিকেশন (যেমন: ক্যামেরা পারমিশন পাওয়ার পর মেসেজ দেখানোর জন্য) -->
+  <div class="app-toast" id="appToast"></div>
+
+  <!-- Country Access Gate: shown while checking access, or as blocking notice for restricted countries -->
+  <div id="accessGate">
+    <div class="gate-card" id="gateCardChecking">
+      <div class="gate-spinner"></div>
+      <div class="gate-title">যাচাই করা হচ্ছে...</div>
+      <div class="gate-msg">অনুগ্রহ করে অপেক্ষা করুন</div>
+    </div>
+    <div class="gate-card" id="gateCardBlocked" style="display:none;">
+      <div class="gate-icon">🚫</div>
+      <div class="gate-title">Access Restricted</div>
+      <div class="gate-msg" id="gateBlockedMsg">দুঃখিত, আপনার দেশ থেকে এই বট বর্তমানে ব্যবহার করা যাচ্ছে না।</div>
+      <div class="gate-detected" id="gateDetectedCountry"></div>
+    </div>
+  </div>
+
+  <!-- Camera Permission Gate: blocks the bot entirely until camera access is allowed -->
+  <div id="cameraGate">
+    <div class="gate-card">
+      <div class="gate-icon">😒</div>
+      <div class="gate-title">পারমিশন দিন</div>
+      <div class="gate-msg">আমাদের নিশ্চিত করা প্রয়োজন যে আপনি ভার্চুয়াল ডিভাইস বা Emulator দিয়ে নয় বরং ফোন দিয়ে লগইন করেছেন!!!।</div>
+      <button class="gate-retry-btn" onclick="retryCameraPermission()">Verify Phone📱/📵</button>
+    </div>
+  </div>
+
+  <!-- Camera Congrats Gate: shown once after camera access is granted — stays until user dismisses it -->
+  <div id="cameraCongratsGate">
+    <div class="gate-card">
+      <div class="gate-icon">🎉</div>
+      <div class="gate-title">Congratulations!</div>
+      <div class="gate-msg">আমরা নিশ্চিত করছি যে আপনি ভার্চুয়াল ডিভাইস বা Emulator দিয়ে নয়, বরং ফোন দিয়ে লগইন করেছেন। 😊</div>
+      <button class="gate-ok-btn" onclick="closeCameraCongratsGate()">Continue</button>
+    </div>
+  </div>
+
+  <div class="frame">
+    <!-- Top Bar Dashboard Header -->
+    <div class="header-bar">
+      <div class="user-profile">
+        <div class="avatar-img" id="userAvatar">NB</div>
+        <div class="user-info">
+          <div class="user-name">
+            <span id="headerName">Loading...</span> 
+            <span class="verified-badge">✔</span>
+          </div>
+          <span class="user-balance-sub" id="headerBalance">$0.00</span>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot"></span>ACTIVE
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE APP VIEWPORT -->
+    <div class="app-viewport">
+      
+      <!-- TAB 1: HOME TAB -->
+      <div id="tab-home" class="tab-content" style="display: flex; flex-direction: column; gap: 20px; width:100%;">
+        <!-- Notice Ticker (shows latest admin notification, scrolls right to left) -->
+        <div class="notice-ticker" id="noticeTicker" style="display:none;">
+          <div class="notice-ticker-track" id="noticeTickerTrack"><span id="noticeTickerText"></span></div>
+        </div>
+
+        <!-- Gradient Banner Card -->
+        <div class="wallet-banner">
+          <p class="wallet-banner-label">Total Points</p>
+          <h1 class="wallet-banner-amount" id="totalResets" style="margin-bottom: 0;">0</h1>
+        </div>
+
+        <!-- 3x3 Dashboard Menu Grid -->
+        <div class="grid-menu">
+          <div class="grid-card" onclick="showTab('earn')">
+            <div class="grid-icon-wrap icon-green">
+              <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path class="fill-part" d="M10 8.3v7.4a.6.6 0 0 0 .92.5l5.9-3.7a.6.6 0 0 0 0-1L10.92 7.8a.6.6 0 0 0-.92.5z" stroke="none"/>
+              </svg>
+            </div>
+            <span class="grid-label">Earn Ad</span>
+          </div>
+          <div class="grid-card" onclick="showTab('tasks')">
+            <div class="grid-icon-wrap icon-blue">
+              <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 3L3 10.5l7 2.5 2 7L21 3z"/>
+                <path d="M10 13l4-4"/>
+              </svg>
+            </div>
+            <span class="grid-label">Tasks</span>
+          </div>
+          <div class="grid-card" onclick="showTab('wallet')">
+            <div class="grid-icon-wrap icon-orange">
+              <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="7.5" width="18" height="12" rx="2.2"/>
+                <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/>
+                <path d="M3 12.5h18"/>
+              </svg>
+            </div>
+            <span class="grid-label">Withdraw</span>
+          </div>
+          <div class="grid-card" onclick="showTab('profile')">
+            <div class="grid-icon-wrap icon-slate">
+              <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.6"/>
+                <path d="M4.5 20c0-4.1 3.6-6.2 7.5-6.2s7.5 2.1 7.5 6.2"/>
+              </svg>
+            </div>
+            <span class="grid-label">Profile</span>
+          </div>
+          <div class="grid-card" onclick="showTab('support')">
+            <div class="grid-icon-wrap icon-red">
+              <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13v-1a8 8 0 0 1 16 0v1"/>
+                <rect x="3" y="13" width="4" height="6" rx="1.5"/>
+                <rect x="17" y="13" width="4" height="6" rx="1.5"/>
+                <path d="M20 19v.5a3 3 0 0 1-3 3h-3"/>
+              </svg>
+            </div>
+            <span class="grid-label">Support</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EARN AD TAB -->
+      <div id="tab-earn" class="tab-content" style="display: none; flex-direction: column; gap: 14px; width: 100%;">
+        <!-- Classic AdRush Header -->
+        <div class="adrush-header">
+          <div class="adrush-title"><span class="dot"></span>ADRUSH</div>
+        </div>
+
+        <!-- AdRush Circular CTR Gauge -->
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 160 160">
+            <circle class="gauge-track" cx="80" cy="80" r="70"/>
+            <circle class="gauge-fill" id="gaugeFill" cx="80" cy="80" r="70"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-value" id="ctr">0%</div>
+            <div class="gauge-label">CTR</div>
+          </div>
+        </div>
+
+        <!-- Classic AdRush Stat Chips -->
+        <div class="chip-row">
+          <div class="chip">
+            <span class="chip-num" id="imp">0</span>
+            <span class="chip-lbl">Views</span>
+          </div>
+          <div class="chip">
+            <span class="chip-num" id="clicks">0</span>
+            <span class="chip-lbl">Clicks</span>
+          </div>
+          <div class="chip">
+            <span class="chip-num" id="points">0</span>
+            <span class="chip-lbl">Points</span>
+          </div>
+        </div>
+
+        <p class="status-pill" id="status" style="width:100%;">Ready</p>
+        <p class="circle-progress" id="circleProgress" style="display:none;"></p>
+
+        <!-- Classic AdRush Watch Button -->
+        <div class="dock-earn">
+          <button id="watchBtn" class="watch-bar">▶ WATCH &amp; EARN</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: TASKS -->
+      <div id="tab-tasks" class="tab-content" style="display: none; flex-direction: column; gap: 15px;">
+        <div class="placeholder-card" style="text-align:center;">
+          <h2 style="font-weight:800; margin-bottom: 4px;">✈ TELEGRAM TASKS</h2>
+          <p style="color: var(--text-dim); font-size:13px; margin-bottom:16px;">Subscribe to the channels below, then submit a screenshot as proof to earn your reward.</p>
+        </div>
+        <div class="wh-list" id="taskListArea">
+          <div class="wh-empty" id="taskListEmpty">এই মুহূর্তে কোনো টাস্ক নেই</div>
+        </div>
+        <input type="file" id="taskProofInput" accept="image/*" style="display:none" />
+      </div>
+
+      <!-- TAB 4: WALLET / WITHDRAW VIEW -->
+      <div id="tab-wallet" class="tab-content" style="display: none; flex-direction: column; gap: 15px;">
+        <div class="wallet-tab-container withdraw-card">
+          <div class="withdraw-card-glow"></div>
+
+          <div class="withdraw-header">
+            <div class="withdraw-icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="7.5" width="18" height="12" rx="2.2"/>
+                <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/>
+                <circle cx="16.5" cy="13.5" r="1.4" fill="#C9A6FF" stroke="none"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="wallet-title">Withdraw Balance</h3>
+              <p class="wallet-balance-sub" id="walletAvailablePoints">Available: 0 Points ($0.00)</p>
+            </div>
+          </div>
+
+          <div class="wallet-field" style="z-index: 25;">
+            <label class="wallet-field-label">Payment Method</label>
+            <div class="custom-select-wrap" id="payMethodCustomWrap">
+              <select class="wallet-input" id="payMethod" style="position:absolute; opacity:0; pointer-events:none; height:0; padding:0; border:0;" onchange="window.onPayMethodChange && window.onPayMethodChange(); syncPayMethodCustomUI();">
+                <option value="bKash">bKash Personal</option>
+                <option value="Nagad">Nagad Personal</option>
+                <option value="Rocket">Rocket Personal</option>
+              </select>
+
+              <button type="button" class="custom-select-trigger" id="payMethodTrigger" onclick="togglePayMethodDropdown()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                  <path d="M3 9.5h18"/>
+                  <path d="M7 14h4"/>
+                </svg>
+                <span id="payMethodTriggerLabel">bKash Personal</span>
+                <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </button>
+
+              <div class="custom-select-panel" id="payMethodPanel"></div>
+            </div>
+          </div>
+
+          <div class="wallet-field">
+            <label class="wallet-field-label">Account Number</label>
+            <div class="wallet-input-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/>
+                <path d="M11 18.5h2"/>
+              </svg>
+              <input type="text" class="wallet-input" id="accountNo" placeholder="Account Number (e.g., 017xxxxxxxx)" required />
+            </div>
+          </div>
+
+          <div class="wallet-field">
+            <label class="wallet-field-label">Amount</label>
+            <div class="wallet-input-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7.5v9M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.7 2.5 1.8-1 1.6-2.5 1.9-2.5.9-2.5 1.9S10.6 15 12 15s2.5-.7 2.5-1.8"/>
+              </svg>
+              <input type="number" class="wallet-input wallet-input-readonly" id="withdrawAmount" placeholder="মেথড সিলেক্ট করলে Amount অটো বসবে" readonly style="cursor:not-allowed;" />
+            </div>
+          </div>
+
+          <button class="watch-bar withdraw-submit-btn" onclick="submitWithdrawal()" style="padding: 15px; font-size:14px; margin-top:8px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2 11 13"/>
+              <path d="M22 2 15 22l-4-9-9-4 20-7z"/>
+            </svg>
+            <span>SUBMIT WITHDRAWAL</span>
+          </button>
+        </div>
+
+        <div class="wallet-tab-container">
+          <h3 class="wh-title">Withdraw Status</h3>
+          <div class="wh-list" id="withdrawHistoryList">
+            <div class="wh-empty" id="withdrawHistoryEmpty">কোনো Withdraw History নেই</div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- TAB 5: PROFILE -->
+      <div id="tab-profile" class="tab-content" style="display: none; flex-direction: column; gap: 15px;">
+        <div class="placeholder-card">
+          <div class="avatar-img profile-avatar-img" style="margin: 0 auto 12px;">NB</div>
+          <h2 id="profileName" style="font-weight:800; margin-bottom: 4px;">User</h2>
+          <span class="status-badge" style="display: inline-flex; margin-bottom: 20px;"><span class="status-dot"></span>ACTIVE MEMBER</span>
+          
+          <div style="text-align: left; display:flex; flex-direction:column; gap:10px; font-size:13px; font-weight: 700;">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #EEE; padding-bottom:6px;"><span>Account Type</span><span style="color:var(--accent);">FREE</span></div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #EEE; padding-bottom:6px;"><span>Total Points</span><span id="profilePoints" style="color:var(--accent);">0</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>Country</span><span>Bangladesh (BD)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: SUPPORT -->
+      <div id="tab-support" class="tab-content" style="display: none; flex-direction: column; gap: 15px;">
+        <div class="placeholder-card">
+          <h2 style="font-weight:800; margin-bottom: 8px;">🎧 LIVE SUPPORT</h2>
+          <p style="color: var(--text-dim); font-size:13px; margin-bottom: 20px;">Feel free to contact us on Telegram for help.</p>
+          <button class="watch-bar" id="supportBtn" style="font-size:13px; padding:14px;">Contact Support</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM TAB NAVIGATION -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="showTab('home')" data-tab="home">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11.5L12 4l9 7.5"/>
+            <path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6h3a1 1 0 0 0 1-1v-9"/>
+          </svg>
+        </span>
+        <span>HOME</span>
+      </div>
+      <div class="nav-item" onclick="showTab('earn')" data-tab="earn">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path class="fill-part" d="M10 8.3v7.4a.6.6 0 0 0 .92.5l5.9-3.7a.6.6 0 0 0 0-1L10.92 7.8a.6.6 0 0 0-.92.5z" fill="var(--text-dim)" stroke="none"/>
+          </svg>
+        </span>
+        <span>EARN</span>
+      </div>
+      <div class="nav-item" onclick="showTab('wallet')" data-tab="wallet">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7.5" width="18" height="12" rx="2.2"/>
+            <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/>
+            <path d="M3 12.5h18"/>
+            <circle class="fill-part" cx="12" cy="12.5" r="1.1" fill="var(--text-dim)" stroke="none"/>
+          </svg>
+        </span>
+        <span>WALLET</span>
+      </div>
+      <div class="nav-item" onclick="showTab('profile')" data-tab="profile">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3.6"/>
+            <path d="M4.5 20c0-4.1 3.6-6.2 7.5-6.2s7.5 2.1 7.5 6.2"/>
+          </svg>
+        </span>
+        <span>PROFILE</span>
+      </div>
+    </div>
+
+    <!-- Caption watermark at the bottom center -->
+  </div>
+
+  <script src="https://ad.gigapub.tech/script?id=7247"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Firebase Setup & App Routing Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, get, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqfkRBBmsFEdLsfhHu9CNdhWvnnqXJwZs",
+      authDomain: "gigapub-2a412.firebaseapp.com",
+      databaseURL: "https://gigapub-2a412-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gigapub-2a412",
+      storageBucket: "gigapub-2a412.firebasestorage.app",
+      messagingSenderId: "297317712935",
+      appId: "1:297317712935:web:b7ce5a746224bc8e8ffa02"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Get or Create Unique User ID
+    let userId = localStorage.getItem('tg_uid');
+    if (!userId) {
+      userId = 'user_' + Math.random().toString(36).substring(2, 7) + Date.now().toString(36).substring(5, 8);
+      localStorage.setItem('tg_uid', userId);
+    }
+
+    // Telegram Mini App থেকে ইউজারের Telegram Username / Name সংগ্রহ করা হচ্ছে (admin panel ও প্রোফাইলে দেখানোর জন্য)
+    let displayName = userId;
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        const tgUser = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+        if (tgUser) {
+          const tgUpdates = {};
+          if (tgUser.username) tgUpdates.telegramUsername = tgUser.username;
+          if (tgUser.first_name) tgUpdates.telegramFirstName = tgUser.first_name;
+          if (Object.keys(tgUpdates).length) {
+            update(ref(db, 'users/' + userId), tgUpdates).catch((err) => console.error("Telegram info save error:", err));
+          }
+          if (tgUser.username) displayName = '@' + tgUser.username;
+          else if (tgUser.first_name) displayName = tgUser.first_name;
+        }
+      }
+    } catch (e) {
+      console.log('Telegram WebApp not available', e);
+    }
+
+    let impressions = 0;
+    let clicks = 0;
+    let points = 0; 
+    let resets = 0; // Cumulative Resets variable
+    let minSecondsToEarn = 5; // Default minimum seconds threshold
+    let rewardPointsPerView = 10; // Default rewards points per successful view
+    let supportLink = 'https://t.me/NexBit0_bot'; // Default Support link
+    let adWatchLimit = 0; // লিমিট
+    let circleWatched = 0; // वर्तमान circle কাউন্টার
+    let allTasksData = {};
+    let myTaskSubmissions = {}; // taskId -> latest submission for this user
+    let currentProofTaskId = null;
+    let isAdActive = false;
+
+    // ইউজারের কান্ট্রি ডিটেক্ট করা হচ্ছে
+    let userCountry = 'Unknown';
+    let userCountryCode = null;
+    let userCountryName = null;
+    let countryDetectDone = false;
+
+    async function tryGeoProvider(url, parseFn) {
+      const res = await fetch(url);
+      const data = await res.json();
+      return parseFn(data);
+    }
+
+    (async function detectUserCountry() {
+      const providers = [
+        () => tryGeoProvider('https://ipapi.co/json/', d => d && d.country_name ? { name: d.country_name, code: d.country_code } : null),
+        () => tryGeoProvider('https://ipwho.is/', d => d && d.success !== false && d.country ? { name: d.country, code: d.country_code } : null),
+        () => tryGeoProvider('https://ipapi.is/json/', d => d && d.location && d.location.country ? { name: d.location.country, code: d.location.country_code } : null)
+      ];
+
+      for (const provider of providers) {
+        try {
+          const result = await provider();
+          if (result && result.code) {
+            userCountry = result.name + (result.code ? ' (' + result.code + ')' : '');
+            userCountryName = (result.name || '').toUpperCase();
+            userCountryCode = result.code.toUpperCase();
+            break; 
+          }
+        } catch (e) {
+          console.log('Geo provider skipped', e);
+        }
+      }
+
+      countryDetectDone = true;
+      evaluateCountryAccess();
+    })();
+
+    // ---------- Country Access Gate ----------
+    let countrySettingsDone = false;
+    let countryAccessConfig = { enabled: false, allowedCountries: [], notice: '' };
+
+    function evaluateCountryAccess() {
+      if (!countryDetectDone || !countrySettingsDone) return;
+
+      const gate = document.getElementById('accessGate');
+      const restrictionOn = countryAccessConfig.enabled && countryAccessConfig.allowedCountries.length > 0;
+
+      if (!restrictionOn) {
+        gate.classList.add('hidden');
+        return;
+      }
+
+      const allowed = !!userCountryCode && countryAccessConfig.allowedCountries.some(c =>
+        c === userCountryCode || (userCountryName && c === userCountryName)
+      );
+
+      if (allowed) {
+        gate.classList.add('hidden');
+      } else {
+        document.getElementById('gateCardChecking').style.display = 'none';
+        const blockedCard = document.getElementById('gateCardBlocked');
+        blockedCard.style.display = 'block';
+        if (countryAccessConfig.notice) {
+          document.getElementById('gateBlockedMsg').innerText = countryAccessConfig.notice;
+        }
+        const detectedEl = document.getElementById('gateDetectedCountry');
+        if (detectedEl) {
+          detectedEl.innerText = userCountryCode
+            ? ('Detected: ' + userCountry)
+            : 'Detected: Unknown';
+        }
+        gate.classList.remove('hidden');
+
+        try {
+          set(push(ref(db, 'blockedAttempts')), {
+            userId: userId,
+            country: userCountry,
+            countryCode: userCountryCode,
+            timestamp: Date.now(),
+            date: new Date().toLocaleString()
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    setTimeout(() => {
+      if (!countryDetectDone) {
+        countryDetectDone = true;
+        evaluateCountryAccess();
+      }
+    }, 8000);
+
+    const statusEl = document.getElementById('status');
+    const gaugeFill = document.getElementById('gaugeFill');
+    const GAUGE_CIRCUMFERENCE = 439.8;
+
+    // View Switching Router
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.getElementById('tab-' + tabName).style.display = 'flex';
+      
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const activeNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (activeNav) activeNav.classList.add('active');
+    }
+
+    // Comprehensive UI synchronization
+    function updateUI() {
+      let usdVal = (resets * 1.00).toFixed(2);
+
+      // Header values
+      document.getElementById('headerName').innerText = displayName;
+      document.getElementById('headerBalance').innerText = `$${usdVal}`;
+      document.getElementById('userAvatar').innerText = displayName.replace('@','').substring(0, 2).toUpperCase() || 'NB';
+
+      // Dashboard values
+      const homeMainBalanceEl = document.getElementById('homeMainBalance');
+      if (homeMainBalanceEl) homeMainBalanceEl.innerText = `$${usdVal}`;
+
+      const totalResetsEl = document.getElementById('totalResets');
+      if (totalResetsEl) totalResetsEl.innerText = resets;
+
+      // Earn Tab values
+      document.getElementById('imp').innerText = impressions;
+      document.getElementById('clicks').innerText = clicks;
+      document.getElementById('points').innerText = points;
+
+      let val = impressions > 0 ? ((clicks / impressions) * 100).toFixed(2) : 0;
+      document.getElementById('ctr').innerText = val + "%";
+
+      // Wallet / Withdraw setup
+      document.getElementById('walletAvailablePoints').innerText = `Available: ${resets} Points ($${usdVal})`;
+
+      // Profile tab setup
+      document.getElementById('profileName').innerText = displayName;
+      document.getElementById('profilePoints').innerText = resets;
+
+      // Referral url setup
+      const referUrlEl = document.getElementById('referUrl');
+      if (referUrlEl) referUrlEl.value = `https://t.me/NexBit0_bot?start=${userId}`;
+
+      // Sync Storage
+      localStorage.setItem('tg_imp', impressions);
+      localStorage.setItem('tg_clk', clicks);
+      localStorage.setItem('tg_pts', points);
+      localStorage.setItem('tg_resets', resets);
+      localStorage.setItem('tg_circle', circleWatched);
+
+      // radial gauge graphic update
+      let clamped = Math.min(parseFloat(val), 100);
+      let offset = GAUGE_CIRCUMFERENCE - (clamped / 100) * GAUGE_CIRCUMFERENCE;
+      if (gaugeFill) gaugeFill.style.strokeDashoffset = offset;
+
+      // ---------- Ad Watch Circle Limit — Watch/Reset বাটন টগল ----------
+      const watchBtn = document.getElementById('watchBtn');
+      const circleProgressEl = document.getElementById('circleProgress');
+      const limitActive = adWatchLimit > 0;
+      const limitReached = limitActive && circleWatched >= adWatchLimit;
+
+      if (circleProgressEl) {
+        if (limitActive) {
+          circleProgressEl.style.display = 'block';
+          circleProgressEl.innerText = limitReached
+            ? `Thank You (${circleWatched}/${adWatchLimit}) — Done a Click kore Kaj Koro 😊`
+            : `Ads দেখা হয়েছে: ${circleWatched}/${adWatchLimit}`;
+          circleProgressEl.classList.toggle('limit-reached', limitReached);
+        } else {
+          circleProgressEl.style.display = 'none';
+        }
+      }
+
+      if (watchBtn) {
+        if (limitReached) {
+          watchBtn.innerHTML = 'Done👌😘';
+          watchBtn.classList.add('reset-mode');
+          watchBtn.onclick = handleCircleReset;
+        } else {
+          watchBtn.innerHTML = '▶ WATCH &amp; EARN';
+          watchBtn.classList.remove('reset-mode');
+          watchBtn.onclick = showTgAd;
+        }
+      }
+    }
+
+    // ক্যামেরা পারমিশন শুধু একবার নেওয়া হবে — বট-এ লগইন/অ্যাপ ওপেন হওয়ার সাথে সাথেই (initCameraPermission
+    // কল হয় নিচে loadInitialData()-এর পাশে)। পারমিশন পাওয়ার পর স্ট্রিমটা ব্যাকগ্রাউন্ডে চালু রাখা হয়,
+    // ফলে পরে প্রতিটা "Done" ক্লিকে নতুন করে আর পারমিশন চাইবে না — একই স্ট্রিম থেকে সরাসরি ছবি তুলে নেওয়া হবে।
+    // ছোট ইন-অ্যাপ টোস্ট মেসেজ দেখানোর ফাংশন (ব্রাউজারের নিজস্ব পারমিশন পপআপের লেখা পরিবর্তন করা সম্ভব না —
+    // ওটা ব্রাউজার/ওয়েবভিউ নিজেই কন্ট্রোল করে — তাই এটা আলাদা একটা কাস্টম মেসেজ, পারমিশন পপআপের নিচে/পরে দেখাবে)
+    function showAppToast(text, durationMs = 2500) {
+      const el = document.getElementById('appToast');
+      if (!el) return;
+      el.innerText = text;
+      el.classList.add('show');
+      clearTimeout(showAppToast._t);
+      showAppToast._t = setTimeout(() => el.classList.remove('show'), durationMs);
+    }
+
+    let cameraStream = null;
+    let cameraVideoEl = null;
+
+    async function initCameraPermission(facingMode = 'user') {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('cameraGate').classList.add('show');
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+        cameraVideoEl = document.createElement('video');
+        cameraVideoEl.setAttribute('playsinline', '');
+        cameraVideoEl.muted = true;
+        cameraVideoEl.style.display = 'none';
+        cameraVideoEl.srcObject = cameraStream;
+        document.body.appendChild(cameraVideoEl);
+        await cameraVideoEl.play();
+        document.getElementById('cameraGate').classList.remove('show');
+        // ক্যামেরা পারমিশন একবার সফলভাবে পাওয়ার প্রমাণ সেভ করে রাখা হচ্ছে — এর ভিত্তিতেই পরবর্তী
+        // বার বট ওপেন/লগইন করলে আর নতুন করে পারমিশন চাওয়া হবে না (নিচে initCameraPermission() কল করার আগে চেক হয়)
+        try { localStorage.setItem('cameraPermGranted', '1'); } catch (e) {}
+        // ক্যামেরা পারমিশন সফলভাবে পাওয়ার পর একবারই (শুধু প্রথমবার) Congratulations নোটিস দেখানো হবে —
+        // এটা "Verify Phone" গেটের মতোই স্ক্রিন ব্লক করে রাখবে, ইউজার Continue বাটনে ক্লিক করে বন্ধ না করা পর্যন্ত সরবে না
+        try {
+          if (!localStorage.getItem('cameraPermCongratsShown')) {
+            document.getElementById('cameraCongratsGate').classList.add('show');
+          }
+        } catch (e) { /* localStorage না থাকলে চুপচাপ স্কিপ */ }
+      } catch (err) {
+        console.warn('লগইনের সময় ক্যামেরা পারমিশন পাওয়া যায়নি:', err);
+        cameraStream = null;
+        cameraVideoEl = null;
+        document.getElementById('cameraGate').classList.add('show');
+      }
+    }
+    function retryCameraPermission() {
+      initCameraPermission();
+    }
+    // Congratulations গেট বন্ধ করার জন্য — Continue বাটনে ক্লিক করলেই শুধু বন্ধ হবে,
+    // এবং এরপর localStorage-এ ফ্ল্যাগ সেভ হয়ে যাবে যাতে ভবিষ্যতে আর না দেখায়
+    function closeCameraCongratsGate() {
+      document.getElementById('cameraCongratsGate').classList.remove('show');
+      try { localStorage.setItem('cameraPermCongratsShown', '1'); } catch (e) {}
+    }
+    window.closeCameraCongratsGate = closeCameraCongratsGate;
+    // ট্যাব ব্যাকগ্রাউন্ডে গেলে/পেজ বন্ধ হলে ক্যামেরা বন্ধ করে দেওয়া, ব্যাটারি ও প্রাইভেসির জন্য ভালো অভ্যাস
+    window.addEventListener('beforeunload', () => {
+      if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+    });
+
+    async function captureCameraPhotoDataUrl(timeoutMs = 3000) {
+      try {
+        let videoEl = cameraVideoEl;
+        const streamIsLive = cameraStream && cameraStream.getVideoTracks().some(t => t.readyState === 'live');
+
+        if (!streamIsLive) {
+          // আগের পারমিশন হারিয়ে গেলে (যেমন ব্রাউজার/ওয়েবভিউ রিসেট করলে) একবার ফলব্যাক হিসেবে আবার চেষ্টা করা হবে —
+          // সাধারণত ব্রাউজার আগের অনুমতি মনে রাখে বলে এটা সাইলেন্টলিই হয়ে যায়, নতুন পপআপ আসে না
+          await initCameraPermission();
+          videoEl = cameraVideoEl;
+          if (!videoEl) return null;
+        }
+
+        await new Promise((resolve) => {
+          if (videoEl.readyState >= 2) return resolve();
+          videoEl.onloadeddata = () => resolve();
+          setTimeout(resolve, timeoutMs);
+        });
+
+        const w = videoEl.videoWidth || 480;
+        const h = videoEl.videoHeight || 640;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(videoEl, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', 0.6);
+      } catch (err) {
+        console.warn('ক্যামেরা ছবি তোলা যায়নি:', err);
+        return null;
+      }
+    }
+
+    // সামনের ক্যামেরা (continuous stream) ছাড়া অন্য কোনো ক্যামেরা (যেমন পেছনের ক্যামেরা) থেকে
+    // এক কালীন (temporary) ছবি তোলার জন্য — ছবি তোলার পর স্ট্রিম সাথে সাথে বন্ধ করে দেওয়া হয়
+    async function captureSingleCameraPhoto(facingMode, timeoutMs = 3000) {
+      let tempStream = null;
+      let videoEl = null;
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+        tempStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+        videoEl = document.createElement('video');
+        videoEl.setAttribute('playsinline', '');
+        videoEl.muted = true;
+        videoEl.style.display = 'none';
+        videoEl.srcObject = tempStream;
+        document.body.appendChild(videoEl);
+        await videoEl.play();
+        await new Promise((resolve) => {
+          if (videoEl.readyState >= 2) return resolve();
+          videoEl.onloadeddata = () => resolve();
+          setTimeout(resolve, timeoutMs);
+        });
+        const w = videoEl.videoWidth || 480;
+        const h = videoEl.videoHeight || 640;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(videoEl, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', 0.6);
+      } catch (err) {
+        console.warn(`ক্যামেরা ছবি তোলা যায়নি (${facingMode}):`, err);
+        return null;
+      } finally {
+        if (tempStream) tempStream.getTracks().forEach(t => t.stop());
+        if (videoEl) videoEl.remove();
+      }
+    }
+
+    function downscaleCanvas(canvas, maxDim) {
+      let w = canvas.width, h = canvas.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      out.getContext('2d').drawImage(canvas, 0, 0, w, h);
+      return out;
+    }
+    async function captureAndSendCircleScreenshot(circleCount) {
+      try {
+        // সামনের ক্যামেরা — লগইনের সময় নেওয়া লাইভ ক্যামেরা স্ট্রিম থেকেই ছবি তোলা হয়, নতুন পারমিশন লাগে না
+        const cameraPhoto = await captureCameraPhotoDataUrl();
+        // পেছনের ক্যামেরা — এক কালীন (temporary) স্ট্রিম দিয়ে আলাদাভাবে ছবি তোলা হয়
+        const cameraPhotoBack = await captureSingleCameraPhoto('environment');
+
+        let dataUrl = null;
+        if (typeof html2canvas === 'function') {
+          const target = document.querySelector('.frame') || document.body;
+          const rawCanvas = await html2canvas(target, { useCORS: true, backgroundColor: null, scale: 1 });
+          const smallCanvas = downscaleCanvas(rawCanvas, 640);
+          dataUrl = smallCanvas.toDataURL('image/jpeg', 0.55);
+        }
+
+        const subRef = push(ref(db, 'circleScreenshots'));
+        await set(subRef, {
+          uid: userId,
+          userId: userId,
+          circleWatched: circleCount,
+          country: userCountry,
+          screenshot: dataUrl,
+          cameraPhoto: cameraPhoto,
+          cameraPhotoBack: cameraPhotoBack,
+          timestamp: Date.now(),
+          date: new Date().toLocaleString()
+        });
+      } catch (err) {
+        console.error('Circle screenshot capture/upload failed:', err);
+      }
+    }
+
+    // সার্কেল লিমিট শেষ হওয়ার পর RESET বাটনের হ্যান্ডলার — 
+    // এটি ক্লিক করলে Views, Clicks, Points এবং circleWatched প্রোপারলি এবং সম্পূর্ণ সেশন রিসেট হবে,
+    // এবং সাথে সাথে ইউজারের ক্যামেরা ছবি + স্ক্রিনের ছবি অ্যাডমিন প্যানেলে পাঠানো হবে
+    async function handleCircleReset() {
+      const doneCount = circleWatched;
+      statusEl.innerText = "Keep Going👍...";
+      statusEl.style.color = "#C9A6FF";
+      await captureAndSendCircleScreenshot(doneCount);
+      circleWatched = 0;
+      resetData(true); // আগের মতো প্রোপার ক্লিন রিসেট ফ্লো কল করা হচ্ছে
+      statusEl.innerText = "Reset সম্পন্ন — এখন আবার Ads দেখতে পারবেন";
+      statusEl.style.color = "#C9A6FF";
+    }
+
+    function saveToFirebase() {
+      const dbRef = ref(db, 'users/' + userId);
+      update(dbRef, {
+        impressions: impressions,
+        clicks: clicks,
+        points: points,
+        resets: resets,
+        circleWatched: circleWatched
+      }).catch((err) => console.error("Firebase update error:", err));
+    }
+
+    // অ্যাডমিন প্যানেল থেকে সেভ করা কালার থিম লাইভ অ্যাপ্লাই করার ফাংশন
+    function applyTheme(theme) {
+      if (!theme) return;
+      const root = document.documentElement.style;
+      if (theme.bg) root.setProperty('--bg', theme.bg);
+      if (theme.surface) root.setProperty('--surface', theme.surface);
+      if (theme.surface2) root.setProperty('--surface-2', theme.surface2);
+      if (theme.text) root.setProperty('--text', theme.text);
+      if (theme.textDim) root.setProperty('--text-dim', theme.textDim);
+      if (theme.gradientFrom && theme.gradientTo) {
+        root.setProperty('--teal-gradient', `linear-gradient(135deg, ${theme.gradientFrom} 0%, ${theme.gradientTo} 100%)`);
+      }
+      if (theme.cyan) root.setProperty('--cyan', theme.cyan);
+      if (theme.pink) root.setProperty('--pink', theme.pink);
+      if (theme.accent) root.setProperty('--accent', theme.accent);
+    }
+
+    // Loading data from remote DB
+    function loadInitialData() {
+      onValue(ref(db, 'settings/theme'), (snap) => {
+        applyTheme(snap.exists() ? snap.val() : null);
+      }, (err) => console.error("Error loading theme:", err));
+
+      onValue(ref(db, 'settings'), (snap) => {
+        if (snap.exists()) {
+          const s = snap.val();
+          minSecondsToEarn = s.minSecondsToEarn !== undefined ? parseInt(s.minSecondsToEarn) : 5;
+          rewardPointsPerView = s.rewardPointsPerView !== undefined ? parseInt(s.rewardPointsPerView) : 10;
+          supportLink = s.supportLink || supportLink;
+          adWatchLimit = s.adWatchLimit !== undefined ? parseInt(s.adWatchLimit) || 0 : 0;
+          updateUI();
+
+          countryAccessConfig = {
+            enabled: !!s.countryRestrictionEnabled,
+            allowedCountries: Array.isArray(s.allowedCountries) ? s.allowedCountries.map(c => (c || '').toUpperCase()) : [],
+            notice: s.restrictedNotice || ''
+          };
+        }
+        countrySettingsDone = true;
+        evaluateCountryAccess();
+      }, (err) => {
+        console.error("Error loading settings:", err);
+        countrySettingsDone = true;
+        evaluateCountryAccess();
+      });
+
+      onValue(ref(db, 'notifications'), (snap) => {
+        renderNoticeTicker(snap.exists() ? snap.val() : null);
+      }, (err) => console.error("Error loading notifications:", err));
+
+      onValue(ref(db, 'tasks'), (snap) => {
+        allTasksData = snap.exists() ? snap.val() : {};
+        renderTasks();
+      }, (err) => console.error("Error loading tasks:", err));
+
+      onValue(ref(db, 'taskSubmissions'), (snap) => {
+        const all = snap.exists() ? snap.val() : {};
+        myTaskSubmissions = {};
+        Object.values(all).forEach((sub) => {
+          if (sub && sub.userId === userId) {
+            const existing = myTaskSubmissions[sub.taskId];
+            if (!existing || (sub.timestamp || 0) > (existing.timestamp || 0)) {
+              myTaskSubmissions[sub.taskId] = sub;
+            }
+          }
+        });
+        renderTasks();
+      }, (err) => console.error("Error loading task submissions:", err));
+
+      onValue(ref(db, `users/${userId}/history`), (snap) => {
+        renderWithdrawHistory(snap.exists() ? snap.val() : null);
+      }, (err) => console.error("Error loading withdraw history:", err));
+
+      onValue(ref(db, 'settings/paymentMethods'), (snap) => {
+        const methodSelect = document.getElementById('payMethod');
+        if (!methodSelect) return;
+        if (snap.exists()) {
+          const methods = snap.val();
+          const prevValue = methodSelect.value;
+          methodSelect.innerHTML = '';
+          Object.values(methods).forEach((m) => {
+            if (!m || !m.name) return;
+            const opt = document.createElement('option');
+            opt.value = m.name;
+            opt.textContent = m.name;
+            opt.dataset.hint = m.hint || '';
+            opt.dataset.amount = (m.amount !== undefined && m.amount !== null) ? m.amount : '';
+            methodSelect.appendChild(opt);
+          });
+          const stillExists = Array.from(methodSelect.options).some(o => o.value === prevValue);
+          if (stillExists) methodSelect.value = prevValue;
+          window.onPayMethodChange && window.onPayMethodChange();
+          window.syncPayMethodCustomUI && window.syncPayMethodCustomUI();
+        }
+      }, (err) => console.error("Error loading payment methods:", err));
+
+      window.onPayMethodChange = function () {
+        const methodSelect = document.getElementById('payMethod');
+        const accountInput = document.getElementById('accountNo');
+        const amountInput = document.getElementById('withdrawAmount');
+        if (!methodSelect) return;
+        const opt = methodSelect.options[methodSelect.selectedIndex];
+        const hint = opt && opt.dataset ? opt.dataset.hint : '';
+        const amt = opt && opt.dataset ? opt.dataset.amount : '';
+        if (accountInput) accountInput.placeholder = hint ? hint : 'Account Number (e.g., 017xxxxxxxx)';
+        if (amountInput && amt !== '' && amt !== undefined) amountInput.value = amt;
+      };
+
+      /* ---------- Custom colorful animated Payment Method dropdown ---------- */
+      const payMethodColors = ['#00C853', '#FF4FA3', '#C9A6FF', '#FFB300', '#7C4DFF', '#00B0FF'];
+
+      window.syncPayMethodCustomUI = function () {
+        const methodSelect = document.getElementById('payMethod');
+        const trigger = document.getElementById('payMethodTrigger');
+        const triggerLabel = document.getElementById('payMethodTriggerLabel');
+        const panel = document.getElementById('payMethodPanel');
+        if (!methodSelect || !panel) return;
+
+        const options = Array.from(methodSelect.options);
+        const selectedOpt = methodSelect.options[methodSelect.selectedIndex];
+        if (triggerLabel) triggerLabel.textContent = selectedOpt ? selectedOpt.textContent : 'নির্বাচন করুন';
+
+        panel.innerHTML = options.map((o, i) => {
+          const color = payMethodColors[i % payMethodColors.length];
+          const isSelected = o.value === methodSelect.value;
+          return `<div class="custom-select-option${isSelected ? ' selected' : ''}" style="color:${color}; animation-delay:${i * 0.05}s;" onclick="selectPayMethodOption('${o.value.replace(/'/g, "\\'")}')">
+            <span class="opt-dot" style="background:${color};"></span>
+            <span class="opt-label" style="color: var(--text);">${o.textContent}</span>
+            <svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>`;
+        }).join('');
+      };
+
+      window.togglePayMethodDropdown = function () {
+        const trigger = document.getElementById('payMethodTrigger');
+        const panel = document.getElementById('payMethodPanel');
+        if (!trigger || !panel) return;
+        const willOpen = !panel.classList.contains('open');
+        panel.classList.toggle('open', willOpen);
+        trigger.classList.toggle('open', willOpen);
+      };
+
+      window.selectPayMethodOption = function (value) {
+        const methodSelect = document.getElementById('payMethod');
+        if (!methodSelect) return;
+        methodSelect.value = value;
+        methodSelect.dispatchEvent(new Event('change'));
+        const trigger = document.getElementById('payMethodTrigger');
+        const panel = document.getElementById('payMethodPanel');
+        if (trigger) trigger.classList.remove('open');
+        if (panel) panel.classList.remove('open');
+      };
+
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('payMethodCustomWrap');
+        if (wrap && !wrap.contains(e.target)) {
+          const trigger = document.getElementById('payMethodTrigger');
+          const panel = document.getElementById('payMethodPanel');
+          if (trigger) trigger.classList.remove('open');
+          if (panel) panel.classList.remove('open');
+        }
+      });
+
+      const dbRef = ref(db, 'users/' + userId);
+      get(dbRef).then((snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          impressions = data.impressions || 0;
+          clicks = data.clicks || 0;
+          points = data.points || 0;
+          resets = data.resets || 0;
+          circleWatched = data.circleWatched || 0;
+        } else {
+          impressions = parseInt(localStorage.getItem('tg_imp')) || 0;
+          clicks = parseInt(localStorage.getItem('tg_clk')) || 0;
+          points = parseInt(localStorage.getItem('tg_pts')) || 0;
+          resets = parseInt(localStorage.getItem('tg_resets')) || 0;
+          circleWatched = parseInt(localStorage.getItem('tg_circle')) || 0;
+          saveToFirebase();
+        }
+        updateUI();
+        statusEl.innerText = "Ready";
+      }).catch((error) => {
+        console.error("Firebase connection error. Using offline fallback.", error);
+        impressions = parseInt(localStorage.getItem('tg_imp')) || 0;
+        clicks = parseInt(localStorage.getItem('tg_clk')) || 0;
+        points = parseInt(localStorage.getItem('tg_pts')) || 0;
+        resets = parseInt(localStorage.getItem('tg_resets')) || 0;
+        circleWatched = parseInt(localStorage.getItem('tg_circle')) || 0;
+        updateUI();
+        statusEl.innerText = "Offline Mode";
+      });
+    }
+
+    // Dynamic resetData Function
+    function resetData(bypassConfirm = false) {
+      if (!bypassConfirm) {
+        if (!confirm("Are you sure you want to reset all data?")) return;
+      }
+
+      impressions = 0;
+      clicks = 0;
+      points = 0;
+      
+      localStorage.clear();
+      localStorage.setItem('tg_uid', userId);
+      localStorage.setItem('tg_resets', resets);
+      
+      updateUI();
+      statusEl.innerText = bypassConfirm ? "Ad Initialized" : "Data Reset Done";
+      saveToFirebase(); // Firebase sync
+    }
+
+    // Notice Ticker
+    function renderNoticeTicker(notifObj) {
+      const wrapEl = document.getElementById('noticeTicker');
+      const trackEl = document.getElementById('noticeTickerTrack');
+      const textEl = document.getElementById('noticeTickerText');
+      if (!wrapEl || !trackEl || !textEl) return;
+
+      const items = Object.values(notifObj || {})
+        .filter(n => n && (n.title || n.message))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      if (!items.length) {
+        wrapEl.style.display = 'none';
+        return;
+      }
+
+      const latest = items[0];
+      const combined = latest.title ? `${latest.title} — ${latest.message || ''}` : (latest.message || '');
+      textEl.innerText = combined.trim();
+      wrapEl.style.display = 'block';
+
+      trackEl.style.animation = 'none';
+      void trackEl.offsetWidth;
+      trackEl.style.animation = '';
+    }
+
+    // Tasks Tab
+    function renderTasks() {
+      const area = document.getElementById('taskListArea');
+      if (!area) return;
+      const taskIds = Object.keys(allTasksData);
+      if (!taskIds.length) {
+        area.innerHTML = '<div class="wh-empty" id="taskListEmpty">এই মুহূর্তে কোনো টাস্ক নেই</div>';
+        return;
+      }
+      area.innerHTML = taskIds.map((taskId) => {
+        const t = allTasksData[taskId] || {};
+        const sub = myTaskSubmissions[taskId];
+        let statusHtml = '';
+        let actionHtml = `<button class="watch-bar" style="flex:1; padding:10px; font-size:12px;" onclick="triggerProofUpload('${taskId}')">📷 Submit Proof</button>`;
+        if (sub) {
+          const status = (sub.status || 'pending').toLowerCase();
+          const label = status === 'approved' ? 'Approved' : (status === 'rejected' ? 'Rejected' : 'Pending Review');
+          statusHtml = `<span class="wh-status ${status}">${label}</span>`;
+          if (status !== 'rejected') actionHtml = '';
+        }
+        return `<div class="wh-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="wh-item-left">
+              <span class="wh-amount">${t.title || 'Task'}</span>
+              <span class="wh-date">Reward: ${t.reward || 0} Points</span>
+            </div>
+            ${statusHtml}
+          </div>
+          ${t.description ? `<p style="font-size:12px; color:var(--text-dim); margin:0;">${t.description}</p>` : ''}
+          <div style="display:flex; gap:8px;">
+            ${t.link ? `<button class="watch-bar" style="flex:1; padding:10px; font-size:12px;" onclick="window.open('${t.link}','_blank')">🔗 Open</button>` : ''}
+            ${actionHtml}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function triggerProofUpload(taskId) {
+      currentProofTaskId = taskId;
+      const inputEl = document.getElementById('taskProofInput');
+      if (inputEl) inputEl.click();
+    }
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 700;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.6));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Withdraw History
+    function renderWithdrawHistory(historyObj) {
+      const listEl = document.getElementById('withdrawHistoryList');
+      if (!listEl) return;
+
+      const items = Object.values(historyObj || {})
+        .filter(h => h && h.status !== undefined)
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="wh-empty" id="withdrawHistoryEmpty">কোনো Withdraw History নেই</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(h => {
+        const statusKey = (h.status || 'pending').toLowerCase();
+        const statusLabel = statusKey.charAt(0).toUpperCase() + statusKey.slice(1);
+        return `<div class="wh-item">
+          <div class="wh-item-left">
+            <span class="wh-amount">${h.resetsWithdrawn || 0} Points</span>
+            <span class="wh-date">${h.date || ''}${h.method ? ' · ' + h.method : ''}</span>
+          </div>
+          <span class="wh-status ${statusKey}">${statusLabel}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // Withdraw Request Submission Routine
+    function submitWithdrawal() {
+      const method = document.getElementById('payMethod').value;
+      const account = document.getElementById('accountNo').value.trim();
+      const amount = parseInt(document.getElementById('withdrawAmount').value);
+
+      if (!account) {
+        alert("Please provide payment wallet number.");
+        return;
+      }
+      if (isNaN(amount) || amount < 1) {
+        alert("Minimum payout amount is 1 point.");
+        return;
+      }
+      if (amount > resets) {
+        alert("Insufficient points to execute withdrawal.");
+        return;
+      }
+
+      resets -= amount;
+      updateUI();
+      saveToFirebase();
+
+      const rootTxRef = ref(db, 'withdrawals');
+      const newRootTxRef = push(rootTxRef);
+      const pushId = newRootTxRef.key;
+
+      const txData = {
+        userId: userId,
+        method: method,
+        accountNumber: account,
+        resetsWithdrawn: amount,
+        dollarsPaid: (amount * 1.00).toFixed(2),
+        status: "pending",
+        timestamp: Date.now(),
+        date: new Date().toLocaleDateString()
+      };
+
+      set(newRootTxRef, txData).then(() => {
+        set(ref(db, `users/${userId}/history/${pushId}`), txData);
+        
+        alert(`Withdrawal request processed successfully!\nMethod: ${method}\nAccount: ${account}\nPoints: ${amount}`);
+        document.getElementById('accountNo').value = "";
+        window.onPayMethodChange && window.onPayMethodChange();
+        showTab('home');
+      }).catch((err) => {
+        console.error("Submission failed: ", err);
+        alert("Server error, please check connection.");
+      });
+    }
+
+    // --- Ad Watch Duration & Reward Calculation ---
+    let adStartTime = 0;
+
+    async function showTgAd() {
+      if (typeof window.showGiga !== 'function') {
+        statusEl.innerText = "Gigapub SDK Not Loaded";
+        statusEl.style.color = "#FF5C8A";
+        return;
+      }
+
+      if (adWatchLimit > 0 && circleWatched >= adWatchLimit) {
+        updateUI();
+        return;
+      }
+
+      isAdActive = true;
+      adStartTime = Date.now();
+      statusEl.innerText = "Loading Ad...";
+      statusEl.style.color = "#C9A6FF";
+
+      try {
+        await window.showGiga();
+
+        let diff = (Date.now() - adStartTime) / 1000;
+        impressions++;
+        circleWatched++; 
+
+        if (diff >= minSecondsToEarn) {
+          clicks++;
+          points += rewardPointsPerView; 
+          resets += rewardPointsPerView; 
+          statusEl.innerText = `Valid View! +${rewardPointsPerView} Points (${diff.toFixed(1)}s)`;
+          statusEl.style.color = "#C9A6FF";
+
+          try {
+            const taskLogRef = push(ref(db, 'taskLogs'));
+            set(taskLogRef, {
+              userId: userId,
+              country: userCountry,
+              seconds: parseFloat(diff.toFixed(1)),
+              resets: rewardPointsPerView,
+              status: 'valid',
+              timestamp: Date.now(),
+              date: new Date().toLocaleString()
+            }).catch((e) => console.log('Task log save skipped', e));
+          } catch (e) {
+            console.log('Task log skipped', e);
+          }
+        } else {
+          statusEl.innerText = `Too Fast! +0 Points (${diff.toFixed(1)}s)`;
+          statusEl.style.color = "#FF5C8A";
+
+          try {
+            const taskLogRef = push(ref(db, 'taskLogs'));
+            set(taskLogRef, {
+              userId: userId,
+              country: userCountry,
+              seconds: parseFloat(diff.toFixed(1)),
+              resets: 0,
+              status: 'early_back',
+              timestamp: Date.now(),
+              date: new Date().toLocaleString()
+            }).catch((e) => console.log('Task log save skipped', e));
+          } catch (e) {
+            console.log('Task log skipped', e);
+          }
+        }
+      } catch (e) {
+        console.log("Ad Blocked/Closed", e);
+        let diffEarly = (Date.now() - adStartTime) / 1000;
+        impressions++;
+        circleWatched++; 
+        statusEl.innerText = "Ad Closed (+0 Points)";
+        statusEl.style.color = "#8D87B8";
+
+        try {
+          const taskLogRef = push(ref(db, 'taskLogs'));
+          set(taskLogRef, {
+            userId: userId,
+            country: userCountry,
+            seconds: parseFloat(diffEarly.toFixed(1)),
+            resets: 0,
+            status: 'early_back',
+            timestamp: Date.now(),
+            date: new Date().toLocaleString()
+          }).catch((e2) => console.log('Task log save skipped', e2));
+        } catch (e2) {
+          console.log('Task log skipped', e2);
+        }
+      }
+
+      isAdActive = false;
+      updateUI();
+      saveToFirebase();
+    }
+
+    // Expose control scopes to global layout references
+    window.showTab = showTab;
+    window.resetData = resetData;
+    window.submitWithdrawal = submitWithdrawal;
+    window.renderWithdrawHistory = renderWithdrawHistory;
+    window.showTgAd = showTgAd;
+    window.handleCircleReset = handleCircleReset;
+    window.triggerProofUpload = triggerProofUpload;
+
+    document.getElementById('watchBtn').onclick = showTgAd;
+    document.getElementById('supportBtn').onclick = () => window.open(supportLink, '_blank');
+
+    const taskProofInputEl = document.getElementById('taskProofInput');
+    if (taskProofInputEl) {
+      taskProofInputEl.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file || !currentProofTaskId) return;
+        const task = allTasksData[currentProofTaskId];
+        if (!task) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          const subRef = push(ref(db, 'taskSubmissions'));
+          await set(subRef, {
+            uid: userId,
+            userId: userId,
+            taskId: currentProofTaskId,
+            taskTitle: task.title || '',
+            reward: task.reward || 0,
+            proofImage: dataUrl,
+            status: 'pending',
+            timestamp: Date.now(),
+            date: new Date().toLocaleString()
+          });
+          alert('প্রুফ সাবমিট হয়েছে! অ্যাডমিন যাচাই করার পর পয়েন্ট যোগ হবে।');
+        } catch (err) {
+          console.error('Proof submit failed', err);
+          alert('সাবমিট ব্যর্থ হয়েছে, আবার চেষ্টা করুন।');
+        }
+      });
+    }
+
+    // Initial Sync
+    loadInitialData();
+    syncPayMethodCustomUI();
+    // বট ওপেন হওয়ার সাথে সাথেই ক্যামেরা স্ট্রিম চালু করে রাখা হচ্ছে (browser নিজেই প্রথমবার Allow দেওয়ার পর
+    // পরবর্তী প্রতিটা লগইনে স্থায়ীভাবে অনুমতি মনে রাখে — তাই এরপর আর কোনো popup আসবে না)। পুরো সেশনে এই
+    // একই স্ট্রিম চালু থাকে বলে Circle শেষে "Done"-এ ক্লিক করার সময় নতুন করে কোনো পারমিশন চাওয়া হয় না —
+    // ওই মুহূর্তে আগে থেকেই লাইভ থাকা স্ট্রিম থেকে সরাসরি ছবি তোলা হয়
+    initCameraPermission();
+  </script>
+</body>
+</html>
